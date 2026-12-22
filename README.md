@@ -4,8 +4,6 @@ An AFK helper for the grow room in Rob Run. It walks your recorded route, harves
 
 GrowBot only uses the keyboard and mouse, like a player would, and reads what's on the screen. It never touches the game's files or memory.
 
-While it farms, bumping the mouse doesn't turn the camera. Press F8 or Alt+Tab to get the mouse back. You can turn this off with **Lock mouse** in Settings.
-
 ## Install
 
 1. Download **GrowBot.exe** from the [latest release](../../releases/latest).

@@ -50,7 +50,7 @@ internal sealed class SettingsDialog : Dialog
         foreach (var save in _saves) save();
         _farm.Save();
         _farm.Refresh();
-        Log.Write($"settings saved: live {S.Live}, window '{S.GameTitle}', key {S.InteractKey}, harvest {S.HarvestSeconds}s, safe {S.UseSafe}, lock mouse {S.LockMouse}, move '{S.MoveKey}', humanize {S.Humanize}");
+        Log.Write($"settings saved: live {S.Live}, window '{S.GameTitle}', key {S.InteractKey}, harvest {S.HarvestSeconds}s, safe {S.UseSafe}, move '{S.MoveKey}', humanize {S.Humanize}");
         Close();
     }
 
@@ -92,8 +92,6 @@ internal sealed class SettingsDialog : Dialog
         form.Add("Harvest time", seconds, "Seconds the harvest bar takes. GrowBot holds a little longer.");
         var safe = Ui.Switch(S.UseSafe);
         form.Add("Use the safe", safe, "After each harvest round, put the bags in the safe, then go back to the board.");
-        var mouse = Ui.Switch(S.LockMouse);
-        form.Add("Lock mouse", mouse, "While farming, a bumped mouse can't turn the camera. F8 or Alt+Tab gives it back.");
         var level = Levels.FirstOrDefault(l => l.Equals(S.Humanize, StringComparison.OrdinalIgnoreCase)) ?? "Light";
         form.Add("Humanize", Ui.Segments(Levels, level, l => level = l),
             "Off: exact. Light: random pauses and jumps in place. Full: also side steps, overshoots and camera looks.");
@@ -151,7 +149,7 @@ internal sealed class SettingsDialog : Dialog
         _saves.Add(() =>
         {
             (S.Live, S.GameTitle, S.InteractKey, S.HarvestSeconds) = (live.On() && can, title.Text!.Trim(), key.Text!.Trim().ToLowerInvariant(), harvest!.Value);
-            (S.UseSafe, S.LockMouse, S.Humanize, S.MoveKey, S.AutoUpdate) = (safe.On(), mouse.On(), level.ToLowerInvariant(), move.Text!.Trim(), auto.On());
+            (S.UseSafe, S.Humanize, S.MoveKey, S.AutoUpdate) = (safe.On(), level.ToLowerInvariant(), move.Text!.Trim(), auto.On());
         });
         return Ui.Column(12, Ui.Label("Keys, timing and how GrowBot reads the game.", 12, C.Muted), form, update);
     }

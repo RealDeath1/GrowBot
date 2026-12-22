@@ -21,7 +21,6 @@ public class CompareTests
         public Area? FrontArea() => new Area(0, 0, shot.Width, shot.Height);
         public Picture? Grab(Area a) => shot.Crop(a.X, a.Y, a.X + a.W, a.Y + a.H);
         public IInput LiveInput(Settings settings) => new DryInput();
-        public IDisposable? HoldMouse(Func<MouseHold> want) => null;
         public ReadText? Read(Picture p)
         {
             Seen.Add($"{p.Width}x{p.Height} {Convert.ToHexString(SHA256.HashData(p.Data)).ToLowerInvariant()}");

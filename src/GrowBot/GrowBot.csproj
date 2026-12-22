@@ -6,7 +6,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>GrowBot</RootNamespace>
     <AssemblyName>GrowBot</AssemblyName>
-    <Version>2.0.0-test2</Version>
+    <Version>2.0.0-test3</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

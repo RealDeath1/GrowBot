@@ -57,55 +57,6 @@ public class WindowsTests
         Assert.InRange(at.Y, 233, 235);
     }
 
-    /// <summary>Moves like another program or a real mouse would: without GrowBot's mark.</summary>
-    static void Bump(int dx, int dy)
-    {
-        Win32.SendInput(1, new Win32.Input { Mouse = new Win32.MouseInput { Dx = dx, Dy = dy, Flags = 1 } }, 40);
-        Thread.Sleep(15);
-    }
-
-    static (int X, int Y) Cursor()
-    {
-        Thread.Sleep(60);
-        Win32.GetCursorPos(out var at);
-        return (at.X, at.Y);
-    }
-
-    [Fact]
-    public void A_bumped_mouse_is_undone_and_given_back()
-    {
-        var input = _pc.LiveInput(new Settings());
-        var hold = MouseHold.Camera;
-        using var guard = new MouseGuard(() => hold);
-        Thread.Sleep(200);
-        for (var i = 0; i < 20; i++) Bump(7, -3);
-        Thread.Sleep(100);
-        Assert.Equal((140, -60), guard.Undone); // all of it, and never its own answers
-        var moves = guard.Moves;
-        input.Look(60, 20); // GrowBot's own camera moves stay
-        Thread.Sleep(100);
-        Assert.Equal(moves, guard.Moves);
-
-        hold = MouseHold.Cursor; // at the safe: the bot moves the cursor, you don't
-        input.MoveTo(400, 300);
-        var at = Cursor();
-        Assert.InRange(at.X, 399, 401);
-        Bump(50, 50);
-        Assert.Equal(at, Cursor());
-
-        hold = MouseHold.Free;
-        Thread.Sleep(100);
-        Bump(50, 50);
-        Assert.NotEqual(at, Cursor());
-
-        hold = MouseHold.Camera;
-        Thread.Sleep(100);
-        guard.Dispose(); // the bot stopped
-        at = Cursor();
-        Bump(50, 50);
-        Assert.NotEqual(at, Cursor());
-    }
-
     [Fact]
     public void Takes_a_picture_of_the_screen()
     {
@@ -136,7 +87,6 @@ public class WindowsTests
         public Picture? Grab(Area a) => shot.Crop(a.X, a.Y, a.X + a.W, a.Y + a.H);
         public ReadText? Read(Picture picture) => Core.TextReader.Read(picture);
         public IInput LiveInput(Settings settings) => new DryInput();
-        public IDisposable? HoldMouse(Func<MouseHold> want) => null;
     }
 
     [Fact]

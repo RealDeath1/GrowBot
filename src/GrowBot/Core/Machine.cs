@@ -22,8 +22,6 @@ public interface IMachine
     Picture? Grab(Area area);
     ReadText? Read(Picture picture);
     IInput LiveInput(Settings settings);
-    /// <summary>Keeps your real mouse from getting in the way, for as long as the answer says so. Dispose gives it back for good.</summary>
-    IDisposable? HoldMouse(Func<MouseHold> want);
 }
 
 /// <summary>The keys and mouse moves GrowBot sends.</summary>
@@ -68,7 +66,6 @@ public sealed class NoMachine : IMachine
     public Picture? Grab(Area area) => null;
     public ReadText? Read(Picture picture) => null;
     public IInput LiveInput(Settings settings) => new DryInput();
-    public IDisposable? HoldMouse(Func<MouseHold> want) => null;
 }
 
 public static class MachineExtensions

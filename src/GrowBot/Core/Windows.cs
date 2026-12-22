@@ -146,7 +146,6 @@ public sealed class WindowsMachine : IMachine
 
     public ReadText? Read(Picture picture) => TextReader.Read(picture);
     public IInput LiveInput(Settings settings) => new LiveInput(settings);
-    public IDisposable? HoldMouse(Func<MouseHold> want) => new MouseGuard(want);
 }
 
 /// <summary>Key names and codes.</summary>
@@ -197,7 +196,7 @@ internal static partial class Keys
 internal sealed class LiveInput(Settings settings) : IInput
 {
     const uint KeyUp = 0x2, ScanCode = 0x8;
-    const uint Relative = 0x1, LeftDown = 0x2, LeftUp = 0x4, Absolute = 0x8000, WholeDesktop = 0x4000;
+    const uint Move = 0x1, LeftDown = 0x2, LeftUp = 0x4, Absolute = 0x8000, WholeDesktop = 0x4000;
 
     readonly HashSet<string> _held = [];
     readonly object _gate = new();
@@ -208,10 +207,7 @@ internal sealed class LiveInput(Settings settings) : IInput
     static bool Key(ushort scan, bool up) =>
         Send(new Win32.Input { Type = 1, Key = new Win32.KeyInput { Scan = scan, Flags = ScanCode | (up ? KeyUp : 0) } });
     static void Mouse(uint flags, int dx = 0, int dy = 0, uint data = 0) =>
-        Send(new Win32.Input { Type = 0, Mouse = new Win32.MouseInput { Dx = dx, Dy = dy, Data = data, Flags = flags, Extra = MouseGuard.Tag } });
-
-    /// <summary>One relative move, exactly this far.</summary>
-    internal static void Move(int dx, int dy) => Mouse(Relative, dx, dy);
+        Send(new Win32.Input { Type = 0, Mouse = new Win32.MouseInput { Dx = dx, Dy = dy, Data = data, Flags = flags } });
 
     static void Press(string key, bool up)
     {
@@ -258,7 +254,7 @@ internal sealed class LiveInput(Settings settings) : IInput
         for (var i = 1; i <= steps; i++)
         {
             int x = (int)Math.Round((double)dx * i / steps), y = (int)Math.Round((double)dy * i / steps);
-            Move(x - doneX, y - doneY);
+            Mouse(Move, x - doneX, y - doneY);
             (doneX, doneY) = (x, y);
             Precise.Sleep(0.008);
         }
@@ -276,7 +272,7 @@ internal sealed class LiveInput(Settings settings) : IInput
             var f = (double)i / steps;
             f = f * f * (3 - 2 * f);
             double px = from.X + (x - from.X) * f, py = from.Y + (y - from.Y) * f;
-            Mouse(Relative | Absolute | WholeDesktop, (int)Math.Round((px - left) * 65535 / (w - 1)), (int)Math.Round((py - top) * 65535 / (h - 1)));
+            Mouse(Move | Absolute | WholeDesktop, (int)Math.Round((px - left) * 65535 / (w - 1)), (int)Math.Round((py - top) * 65535 / (h - 1)));
             Precise.Sleep(Between(0.006, 0.014));
         }
     }
