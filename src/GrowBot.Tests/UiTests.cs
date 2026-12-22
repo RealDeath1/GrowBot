@@ -136,7 +136,35 @@ public class UiTests
         var o = new Overlay(w.Farm);
         o.Show();
         Shot(o, "overlay");
+        Assert.NotNull(w.Farm.OverlayArea);
+        IBotWatcher bot = w.Farm;
+        bot.SafeBusy(true); // the safe is open: nothing may lie over it
+        Shot(o, "overlay-hidden");
+        Assert.False(((Control)o.Content!).IsVisible);
+        Assert.Null(w.Farm.OverlayArea);
+        bot.SafeBusy(false);
+        Settle();
+        Assert.True(((Control)o.Content!).IsVisible);
         o.Close();
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void Notes_are_short_and_one_at_a_time()
+    {
+        var w = Open();
+        Click(w, "Grow room");
+        var shown = new List<string>();
+        w.Farm.Popup += (text, _) => shown.Add(text);
+        IBotWatcher bot = w.Farm;
+        bot.Harvested(0, 24_000, new() { [Game.Epic] = 4 });
+        bot.TripDone([(0, 24_000)]);
+        bot.BagsFull();
+        foreach (var why in Enum.GetValues<EndReason>()) bot.Finished(why, true);
+        Settle();
+        Assert.All(shown, s => Assert.InRange(s.Length, 5, 60));
+        Assert.Equal(2 + Enum.GetValues<EndReason>().Length, shown.Count(s => !s.Contains("ready to harvest")));
+        Toast.CloseAll();
         w.Close();
     }
 

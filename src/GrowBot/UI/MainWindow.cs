@@ -320,7 +320,7 @@ internal sealed class MainWindow : Window
             note?.Show($"Version {v.Version} is out.", C.Amber);
             if (note is null && _offered == v.Version) return;
             _offered = v.Version;
-            if (note is null) _farm.Notify("Update ready", $"GrowBot {v.Version} is out. You have {AppInfo.Version}.", Mood.Info);
+            if (note is null) _farm.Notify("Update ready", v.Version, Mood.Info);
             var offer = new UpdateDialog(_farm, v, Close);
             if (_dialog is not null) await offer.ShowDialog(_dialog);
             else Open(offer);

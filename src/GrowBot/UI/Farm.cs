@@ -37,6 +37,15 @@ internal sealed class Farm : IBotWatcher
     /// <summary>A pop-up for over the game: text and mood.</summary>
     public event Action<string, string>? Popup;
 
+    /// <summary>The overlay hides while the safe is open, because it can lie over the slots that have to be read.</summary>
+    public bool SafeOnScreen => Room.SafeBusy || _safeSeen;
+
+    /// <summary>Where the overlay is drawn, in screen pixels. Null while it's off or hidden.</summary>
+    public Area? OverlayArea { get { lock (_overlayGate) return _overlayArea; } set { lock (_overlayGate) _overlayArea = value; } }
+
+    readonly object _overlayGate = new();
+    Area? _overlayArea;
+    bool _safeSeen;
     double? _runFrom;
     Run _run = new();
     bool _closing;
@@ -112,8 +121,8 @@ internal sealed class Farm : IBotWatcher
         _runFrom = Clock.Mono;
         Log.Write($"start: {p.Name} | live: {Live} | admin: {Machine.IsAdmin} | tables: {string.Join(", ", p.ActiveTables.Select(i => i + 1))}");
         Engine = new Engine(p, Settings, Machine, Screen, Live ? Machine.LiveInput(Settings) : new DryInput(), this);
-        Engine.Began += () => OnWindow(() => Alerts.Send(AlertKind.Start, $"{p.Name}: GrowBot started",
-            $"**{Alerts.Who}** started farming {Fmt.Plural(p.ActiveTables.Count, "table")}{(Live ? "" : " in test mode")}.", Mood.Info));
+        Engine.Began += () => OnWindow(() => Alerts.Send(AlertKind.Start, Titled(p, "Started"),
+            Fmt.Plural(p.ActiveTables.Count, "table") + (Live ? "" : ", test mode"), Mood.Info));
         Engine.Start();
         SetStatus(Live ? "Starting in 3 seconds. Click into Rob Run now." : "Starting", BotState.Running);
     }
@@ -214,6 +223,7 @@ internal sealed class Farm : IBotWatcher
     {
         Room.SafeBusy = on;
         RoomChanged?.Invoke();
+        Refresh();
     });
 
     void IBotWatcher.WaitingForGame()
@@ -264,23 +274,21 @@ internal sealed class Farm : IBotWatcher
         var p = Current!;
         if (trip.Count == 0) return;
         var made = p.History.TakeLast(trip.Count).Sum(h => h.Money);
-        var text = $"Harvested table{(trip.Count > 1 ? "s" : "")} {string.Join(", ", trip.Select(t => t.Table + 1))} for about **{Fmt.Money(made)}**.";
-        if (p.ActiveTables.Select(i => p.Tables[i].ReadyAt).Max() is { } next) text += $"\nNext harvest at {Clock.Local(next):HH:mm}.";
-        text += $"\nThis run: {Fmt.Money(_run.Money)} from {_run.Harvests} harvests.";
-        Alerts.Send(AlertKind.Harvest, $"{p.Name}: harvest done", text, Mood.Good);
+        var text = $"**{Fmt.Money(made)}**";
+        if (p.ActiveTables.Select(i => p.Tables[i].ReadyAt).Max() is { } next) text += $", next at {Clock.Local(next):HH:mm}";
+        Alerts.Send(AlertKind.Harvest, Titled(p, "Harvested"), text, Mood.Good);
     });
 
     void IBotWatcher.BagsFull() => OnWindow(() =>
     {
         SetStatus("Bags are full. Sell them, come back to the Structure Plan board, then press F8 to carry on.", BotState.Paused);
-        Alerts.Send(AlertKind.Bags, "Bags are full",
-            $"**{Current!.Name}** is paused so you can sell. Come back to the Structure Plan board and press F8.", Mood.Warn);
+        Alerts.Send(AlertKind.Bags, Titled(Current!, "Bags full"), "Sell, then press F8 at the board", Mood.Warn);
     });
 
     void IBotWatcher.Finished(EndReason reason, bool atBoard) => OnWindow(() =>
     {
         if (_closing || Current is not { } p) return;
-        var summary = $"This run: **{Fmt.Money(_run.Money)}** from {_run.Harvests} harvests in {Fmt.Duration(RunSeconds)}.";
+        var summary = $"**{Fmt.Money(_run.Money)}** in {Fmt.Duration(RunSeconds)}";
         Room.Harvesting.Clear();
         Room.SafeBusy = false;
         EndRun();
@@ -296,12 +304,17 @@ internal sealed class Farm : IBotWatcher
         };
         SetStatus(why, state);
         if (reason == EndReason.Downed)
-            Alerts.Send(AlertKind.Downed, $"{p.Name}: {Alerts.Who} got downed", $"**{Alerts.Who}** was downed in Rob Run (the FAIL! screen), so GrowBot stopped. "
-                + "Respawn and walk back to the Structure Plan board, then press Start again.", Mood.Stop);
+            Alerts.Send(AlertKind.Downed, Titled(p, "Downed"), $"Stopped. {summary}", Mood.Stop);
         else
-            Alerts.Send(AlertKind.Stop, $"{p.Name}: GrowBot stopped", $"{(reason == EndReason.StoppedByYou ? "Stopped by you." : why)}\n{summary}",
+            Alerts.Send(AlertKind.Stop, Titled(p, reason switch
+            {
+                EndReason.GoalReached => "Goal reached", EndReason.TimeUp => "Time's up", EndReason.Problem => "Stopped by a problem", _ => "Stopped",
+            }), summary,
                 reason == EndReason.GoalReached ? Mood.Good : Mood.Stop);
     });
+
+    /// <summary>The profile's name only when there's more than one.</summary>
+    string Titled(Profile p, string title) => Store.Profiles.Count > 1 ? $"{p.Name}: {title.ToLowerInvariant()}" : title;
 
     // -- alerts --------------------------------------------------------------------
 
@@ -325,9 +338,8 @@ internal sealed class Farm : IBotWatcher
             if (tables.Select(i => p.Tables[i].ReadyAt).Max() is not { } last || last > Clock.Now || p.ReadyAlerted == last) continue;
             p.ReadyAlerted = last;
             Save();
-            var which = tables.Count == 1 ? $"Table {tables[0] + 1} is"
-                : $"Tables {string.Join(", ", tables.SkipLast(1).Select(i => i + 1))} and {tables[^1] + 1} are";
-            Alerts.Send(AlertKind.Ready, $"{p.Name}: ready to harvest", $"{which} ready to harvest in **{Alerts.Who}**'s grow room.", Mood.Good);
+            var which = (tables.Count == 1 ? "Table " : "Tables ") + string.Join(", ", tables.Select(i => i + 1));
+            Alerts.Send(AlertKind.Ready, Titled(p, "Ready to harvest"), which, Mood.Good);
         }
     }
 
@@ -352,15 +364,26 @@ internal sealed class Farm : IBotWatcher
         }) { IsBackground = true, Name = "safe watch", Priority = ThreadPriority.BelowNormal }.Start();
     }
 
+    void SafeSeen(bool open) => OnWindow(() =>
+    {
+        _safeSeen = open;
+        Refresh();
+    });
+
     void LookAtSafe(ref bool wasOpen, ref long? last)
     {
         var p = Current ?? Store.Profiles.FirstOrDefault();
-        if (p is null || (Running && Room.SafeBusy) || Machine.GameArea(Settings) is not { } a || !Screen.SafeIsOpen(a))
+        if (p is null || (Running && Room.SafeBusy) || Machine.GameArea(Settings) is not { } a || !Screen.SafeIsOpen(a, OverlayArea))
         {
+            if (wasOpen) SafeSeen(false);
             wasOpen = false;
             return;
         }
-        if (!wasOpen) Precise.Sleep(0.8); // the safe counts up for a moment when it opens
+        if (!wasOpen)
+        {
+            SafeSeen(true);
+            Precise.Sleep(0.8); // the overlay goes away, and the safe counts up for a moment when it opens
+        }
         var money = Screen.ReadMoney(a);
         if (wasOpen && money == last) return;
         if (money is not null)
@@ -381,7 +404,7 @@ internal sealed class Farm : IBotWatcher
             look.SaveTo(p);
             Save();
             if (Alerts.InApp(AlertKind.Safe))
-                Notify("Safe saved", $"{(money is { } v ? Fmt.Money(v) : "money not read")}, {Fmt.Plural(look.Stacks, "stack")}", Mood.Good);
+                Notify("Safe saved", money is { } v ? Fmt.Money(v) : Fmt.Plural(look.Stacks, "stack"), Mood.Good);
         });
     }
 }

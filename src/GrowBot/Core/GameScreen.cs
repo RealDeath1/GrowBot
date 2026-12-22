@@ -162,18 +162,23 @@ public sealed partial class GameScreen(IMachine machine)
 
     // -- the safe ----------------------------------------------------------------
 
-    public bool SafeIsOpen(Area a) => machine.Grab(a) is { } shot && ShowsSafe(shot);
+    /// <summary>Whether the safe screen is up. Spots under GrowBot's own overlay are left out.</summary>
+    public bool SafeIsOpen(Area a, Area? overlay = null) =>
+        machine.Grab(a) is { } shot && ShowsSafe(shot, overlay is { } o ? o with { X = o.X - a.X, Y = o.Y - a.Y } : null);
 
-    internal static bool ShowsSafe(Picture shot)
+    internal static bool ShowsSafe(Picture shot, Area? overlay = null)
     {
         var a = new Area(0, 0, shot.Width, shot.Height);
-        var match = FrameSpots.Count(s =>
+        var spots = FrameSpots.Select(s => Middle(s.X, s.Y, a))
+            .Where(s => overlay is not { } o || s.X < o.X || s.Y < o.Y || s.X >= o.X + o.W || s.Y >= o.Y + o.H).ToList();
+        if (spots.Count < 12) return false; // too few left to be sure
+        var match = spots.Count(s =>
         {
-            var (x, y) = Middle(s.X, s.Y, a);
+            var (x, y) = s;
             var (r, g, b) = shot.At(Math.Clamp(x, 0, shot.Width - 1), Math.Clamp(y, 0, shot.Height - 1));
             return Math.Abs(r - FrameColour.R) <= 8 && Math.Abs(g - FrameColour.G) <= 8 && Math.Abs(b - FrameColour.B) <= 8;
         });
-        return match >= FrameSpots.Length * 0.8;
+        return match >= spots.Count * 0.8;
     }
 
     static IEnumerable<(int X, int Y)> Grid((double X, double Y) first, Area a) =>

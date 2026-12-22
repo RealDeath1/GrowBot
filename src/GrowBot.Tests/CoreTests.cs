@@ -27,6 +27,18 @@ public class CoreTests
     public void Stack_counts(string text, int? want) => Assert.Equal(want, GameScreen.ParseCount(text));
 
     [Fact]
+    public void The_safe_is_seen_with_the_overlay_on_top()
+    {
+        var shot = new Picture(1439, 1079, 3);
+        Array.Fill(shot.Data, (byte)56);
+        var overlay = new Area(12, 280, 400, 299); // where it is by default, over the safe's left edge
+        for (var y = overlay.Y; y < overlay.Y + overlay.H; y++) Array.Fill(shot.Data, (byte)20, (y * 1439 + overlay.X) * 3, overlay.W * 3);
+        Assert.False(GameScreen.ShowsSafe(shot));
+        Assert.True(GameScreen.ShowsSafe(shot, overlay));
+        Assert.False(GameScreen.ShowsSafe(shot, new Area(0, 0, 1439, 1079)));
+    }
+
+    [Fact]
     public void Harvest_notes_add_up() => Assert.Equal(9, GameScreen.CountBags("+4 Harvest Bag\n+ 5 Harvest Bag"));
 
     [Fact]

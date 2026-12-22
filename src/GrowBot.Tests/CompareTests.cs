@@ -55,6 +55,11 @@ public class CompareTests
                 string.Join(" ", GameScreen.FilledBagSlots(shot, all).Select(b => $"{b.X},{b.Y}")));
             Check("safe", string.Join(" ", want["slots"]!.AsArray().Select(s => s?.ToString() ?? "-")),
                 string.Join(" ", screen.ReadSafeSlots(shot).Select(s => s?.Kind ?? "-")));
+            // the same picture with the overlay on top, left out of the look
+            var under = new Picture(shot.Width, shot.Height, 3);
+            shot.Data.CopyTo(under.Data, 0);
+            for (var y = 280; y < 579; y++) Array.Fill(under.Data, (byte)20, (y * shot.Width + 12) * 3, 1200);
+            Check("safe open under the overlay", $"{want["open"]!.GetValue<bool>()}", $"{GameScreen.ShowsSafe(under, new Area(12, 280, 400, 299))}");
             screen.ReadMoney(all);
             screen.ReadHarvestBags(all);
             screen.ReadPlayerName(all);

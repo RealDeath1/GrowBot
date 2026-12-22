@@ -38,6 +38,7 @@ internal sealed class Overlay : OverGame
     readonly TextBlock _status = Ui.Label(size: 12);
     readonly RoomMap _map;
     readonly Border _face;
+    Area _area;
 
     public Overlay(Farm farm)
     {
@@ -59,6 +60,7 @@ internal sealed class Overlay : OverGame
         {
             farm.RoomChanged -= _map.InvalidateVisual;
             farm.Changed -= Refresh;
+            farm.OverlayArea = null;
         };
         Opened += (_, _) => Place();
         Place();
@@ -77,10 +79,14 @@ internal sealed class Overlay : OverGame
         (Width, Height) = (w / scale, h / scale);
         var (x, y) = s.OverlayCorner is { Length: 2 } c ? (c[0], c[1]) : (12, area.Height * 0.26); // below the game's minimap
         Position = new PixelPoint((int)Math.Clamp(x, 0, Math.Max(0, area.Width - w)), (int)Math.Clamp(y, 0, Math.Max(0, area.Height - h)));
+        _area = new Area(Position.X, Position.Y, w, h);
+        Refresh();
     }
 
     public void Refresh()
     {
+        _face.IsVisible = !_farm.SafeOnScreen;
+        _farm.OverlayArea = _face.IsVisible ? _area : null;
         if (_farm.Current is not { } p) return;
         var n = _farm.Numbers(p);
         foreach (var (label, now) in _numbers.Zip([n.Ready, n.Money, n.Harvests, n.Time])) label.Show(now.Value);
@@ -89,43 +95,43 @@ internal sealed class Overlay : OverGame
     }
 }
 
-/// <summary>A small note at the top of the game that goes away by itself. Several stack under each other.</summary>
+/// <summary>A small note at the top of the game that goes away by itself. A new one takes the place of the last, so they never reach down to the safe.</summary>
 internal sealed class Toast : OverGame
 {
-    static readonly List<Toast> Showing = [];
+    static Toast? _showing;
 
     Toast(string text, string mood, Area? game)
     {
         Title = "GrowBot note";
         SizeToContent = SizeToContent.WidthAndHeight;
         var label = Ui.Label((mood == Mood.Good ? "✓  " : "●  ") + text, 13, bold: true);
-        (label.MaxWidth, label.TextTrimming) = (700, TextTrimming.CharacterEllipsis);
+        (label.MaxWidth, label.TextTrimming) = (420, TextTrimming.CharacterEllipsis);
         Content = new Border
         {
             Background = C.Surface, BorderBrush = C.OfMood(mood), BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(18, 10), Child = label, Opacity = 0.95,
+            Padding = new Thickness(14, 8), Child = label, Opacity = 0.95,
         };
         Opened += (_, _) =>
         {
             var screen = Screens.Primary?.Bounds ?? new PixelRect(0, 0, 1920, 1080);
             var over = game ?? new Area(screen.X, screen.Y, screen.Width, screen.Height);
             var width = (int)(Bounds.Width * RenderScaling);
-            var below = Showing.TakeWhile(t => t != this).Sum(t => (int)((t.Bounds.Height + 8) * t.RenderScaling));
-            Position = new PixelPoint(over.X + (over.W - width) / 2, over.Y + (game is null ? 40 : (int)(over.H * 0.12)) + below);
+            Position = new PixelPoint(over.X + (over.W - width) / 2, over.Y + (game is null ? 40 : (int)(over.H * 0.12)));
         };
     }
 
     public static void Pop(string text, string mood, Area? game)
     {
         var toast = new Toast(text, mood, game);
-        Showing.Add(toast);
-        toast.Closed += (_, _) => Showing.Remove(toast);
+        CloseAll();
+        _showing = toast;
         toast.Show();
-        DispatcherTimer.RunOnce(toast.Close, TimeSpan.FromSeconds(3));
+        DispatcherTimer.RunOnce(toast.Close, TimeSpan.FromSeconds(2));
     }
 
     public static void CloseAll()
     {
-        foreach (var t in Showing.ToList()) t.Close();
+        _showing?.Close();
+        _showing = null;
     }
 }
