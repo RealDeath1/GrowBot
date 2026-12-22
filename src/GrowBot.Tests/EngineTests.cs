@@ -23,6 +23,15 @@ public class EngineTests
         public Area? FrontArea() => new Area(0, 0, W, H);
         public IInput LiveInput(Settings settings) => this;
 
+        public Func<MouseHold>? Mouse;
+        public readonly HashSet<MouseHold> Holds = [];
+        public IDisposable? HoldMouse(Func<MouseHold> want)
+        {
+            Mouse = want;
+            return new Release(this);
+        }
+        sealed class Release(FakeGame game) : IDisposable { public void Dispose() => game.Mouse = null; }
+
         public Picture? Grab(Area a)
         {
             lock (Keys)
@@ -66,7 +75,7 @@ public class EngineTests
         public void Suspend() { lock (Keys) { _suspended.UnionWith(Held); Held.Clear(); } }
         public void Resume() { lock (Keys) { Held.UnionWith(_suspended); _suspended.Clear(); } }
         public void Look(int dx, int dy) { }
-        public void MoveTo(int x, int y) { if (_sweeping && SweepWorks) Take(x, y); }
+        public void MoveTo(int x, int y) { if (Mouse is { } m) Holds.Add(m()); if (_sweeping && SweepWorks) Take(x, y); }
         public void MoveItemButton(bool down) => _sweeping = down;
         public void Click(int x, int y) { if (Held.Contains("ctrl")) Take(x, y); }
 
@@ -133,6 +142,8 @@ public class EngineTests
         Assert.Equal(["w", "e", "a", "e", "s", "e"], game.Keys.Where(k => k is not ("ctrl" or "esc")).Take(6));
         Assert.Equal("d", game.Keys[^1]);
         Assert.Empty(game.Bag);
+        Assert.Equal([MouseHold.Cursor], game.Holds); // the mouse was GrowBot's at the safe
+        Assert.Null(game.Mouse); // and is yours again
         Assert.Empty(game.Held);
         Assert.False(game.SafeOpen);
         Assert.Equal(730_000, w.Deposit!.Value.Total);
@@ -145,7 +156,9 @@ public class EngineTests
         var (bot, game, w, _, _) = Make();
         bot.Start();
         Until(() => game.Held.Contains("w"));
+        Assert.Equal(MouseHold.Camera, game.Mouse!());
         game.InFront = false;
+        Assert.Equal(MouseHold.Free, game.Mouse!()); // at once, not when the bot gets to it
         Until(() => w.Waited);
         Assert.Empty(game.Held);
         game.InFront = true;
@@ -154,6 +167,18 @@ public class EngineTests
         Until(() => w.End is not null);
         Assert.Equal((EndReason.StoppedByYou, false), w.End);
         Assert.Empty(game.Held);
+    }
+
+    [Fact]
+    public void The_mouse_lock_can_be_turned_off()
+    {
+        var (bot, game, w, _, s) = Make();
+        s.LockMouse = false;
+        bot.Start();
+        Until(() => game.Held.Contains("w"));
+        Assert.Null(game.Mouse);
+        bot.Stop();
+        Until(() => w.End is not null);
     }
 
     [Fact]
@@ -170,11 +195,12 @@ public class EngineTests
     [Fact]
     public void Waits_for_you_when_the_bags_are_full()
     {
-        var (bot, _, w, p, _) = Make();
+        var (bot, game, w, p, _) = Make();
         p.BagSpace = 1;
         bot.Start();
         Until(() => w.Full);
         Assert.True(bot.Paused);
+        Assert.Equal(MouseHold.Free, game.Mouse!());
         Assert.Equal([0], w.Tables);
         bot.Pause(false);
         Until(() => w.Tables.Count == 2);

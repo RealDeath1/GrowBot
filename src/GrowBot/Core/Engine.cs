@@ -67,7 +67,9 @@ public sealed class Engine(Profile profile, Settings settings, IMachine machine,
     bool WalkRouteOnce()
     {
         var walks = Routes.Split(Routes.For(profile, settings).Route, settings.InteractKey).Walks;
-        return Sleep(3) && walks.All(w => Play(w, null) && Sleep(0.8));
+        if (!Sleep(3)) return false;
+        using var mouse = LockMouse();
+        return walks.All(w => Play(w, null) && Sleep(0.8));
     }
 
     void Guard(Action run)
@@ -86,6 +88,15 @@ public sealed class Engine(Profile profile, Settings settings, IMachine machine,
             watcher.Finished(_reason, _atBoard);
         }
     }
+
+    // -- your mouse ----------------------------------------------------------------
+
+    volatile bool _usingCursor;
+
+    IDisposable? LockMouse() => Live && settings.LockMouse ? machine.HoldMouse(() => MouseNow) : null;
+
+    /// <summary>You get the mouse back the moment the bot stops or pauses, or another window is in front.</summary>
+    internal MouseHold MouseNow => _stop || Blocked ? MouseHold.Free : _usingCursor ? MouseHold.Cursor : MouseHold.Camera;
 
     // -- waiting -----------------------------------------------------------------
 
@@ -263,6 +274,7 @@ public sealed class Engine(Profile profile, Settings settings, IMachine machine,
             if (!Sleep(3)) return; // time to click into the game
             if (machine.GameArea(settings) is { } a) screen.ReadPlayerName(a);
         }
+        using var mouse = LockMouse(); // from here on the camera has to stay as it is
         watcher.Arrived(Game.Board);
         Began?.Invoke();
         while (!_stop)
@@ -413,7 +425,11 @@ public sealed class Engine(Profile profile, Settings settings, IMachine machine,
         }
         var before = screen.ReadMoney(a);
         watcher.State("Moving the bags into the safe", BotState.Running);
-        if (MoveBags(a) is not { } moved) return false;
+        _usingCursor = true;
+        int? swept;
+        try { swept = MoveBags(a); }
+        finally { _usingCursor = false; }
+        if (swept is not { } moved) return false;
 
         var after = before;
         if (moved > 0) // the safe counts up for a moment, so read until two readings agree

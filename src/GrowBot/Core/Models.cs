@@ -185,6 +185,7 @@ public sealed class Settings
     public Dictionary<string, List<KeyPress>> RoutePresets { get; set; } = [];
     public bool StartGuide { get; set; } = true;
     public bool UseSafe { get; set; } = true;
+    public bool LockMouse { get; set; } = true;
     public int OverlayOpacity { get; set; } = 85;
     public int OverlayWidth { get; set; } = 400;
     public double[]? OverlayCorner { get; set; }
