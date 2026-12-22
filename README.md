@@ -27,7 +27,7 @@ py growbot.py
 
 ## Publishing a new version
 
-Push a tag like `v1.0.1`. GitHub builds GrowBot.exe and adds it, with `growbot.py`, to a new release. Running copies pick it up on their next check.
+Publish a new release on GitHub with a tag like `v1.0.1`. GitHub builds GrowBot.exe and adds it, with `growbot.py`, to that release. Running copies pick it up on their next check.
 
 ## Keys
 
