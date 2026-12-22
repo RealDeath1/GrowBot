@@ -1,0 +1,185 @@
+{
+  "settings": {
+    "auto_update": true,
+    "update_repo": "",
+    "webhook": "",
+    "alert_name": "",
+    "alert_start": true,
+    "alert_harvest": true,
+    "alert_bags": true,
+    "alert_stop": true,
+    "alert_downed": true,
+    "alert_ready": true,
+    "note_kinds": {},
+    "popups": true,
+    "ping_user": "",
+    "ping_role": "",
+    "overlay_pos": null,
+    "live": false,
+    "game_title": "Rob Run",
+    "interact_key": "e",
+    "harvest_seconds": 5.5,
+    "move_key": "Forward mouse button",
+    "route_presets": {},
+    "start_guide": true,
+    "use_safe": true,
+    "safe_seconds": 1.0,
+    "overlay_opacity": 85,
+    "overlay_width": 400,
+    "overlay_corner": [
+      20,
+      300
+    ],
+    "humanize": "light"
+  },
+  "profiles": [
+    {
+      "name": "S\u00f8ren's room",
+      "tables": [
+        {
+          "owned": true,
+          "bushes": {
+            "Uncommon": 2,
+            "Epic": 4,
+            "Legendary": 0
+          },
+          "upgrades": [
+            "Fan",
+            "UV Lamp"
+          ],
+          "ready_at": 1790000000.25,
+          "grow_override": 0.0
+        },
+        {
+          "owned": true,
+          "bushes": {
+            "Uncommon": 6,
+            "Epic": 0,
+            "Legendary": 0
+          },
+          "upgrades": [],
+          "ready_at": null,
+          "grow_override": 0.0
+        },
+        {
+          "owned": true,
+          "bushes": {
+            "Uncommon": 6,
+            "Epic": 0,
+            "Legendary": 0
+          },
+          "upgrades": [],
+          "ready_at": null,
+          "grow_override": 0.0
+        },
+        {
+          "owned": true,
+          "bushes": {
+            "Uncommon": 6,
+            "Epic": 0,
+            "Legendary": 0
+          },
+          "upgrades": [],
+          "ready_at": null,
+          "grow_override": 0.0
+        },
+        {
+          "owned": true,
+          "bushes": {
+            "Uncommon": 6,
+            "Epic": 0,
+            "Legendary": 0
+          },
+          "upgrades": [],
+          "ready_at": null,
+          "grow_override": 0.0
+        },
+        {
+          "owned": true,
+          "bushes": {
+            "Uncommon": 6,
+            "Epic": 0,
+            "Legendary": 0
+          },
+          "upgrades": [],
+          "ready_at": null,
+          "grow_override": 0.0
+        }
+      ],
+      "grow_min": {
+        "Uncommon": 60,
+        "Epic": 60,
+        "Legendary": 60
+      },
+      "bag_space": 0,
+      "stop_after_hours": 4.0,
+      "money_goal": 500000,
+      "safe_money": 738000,
+      "safe_stacks": 3,
+      "safe_slots": [
+        [
+          "Epic",
+          10
+        ],
+        null,
+        [
+          "Uncommon",
+          null
+        ]
+      ],
+      "safe_seen": 0.0,
+      "ready_alerted": 0.0,
+      "paths": {
+        "route": [
+          [
+            "w",
+            0.0,
+            1.25
+          ],
+          [
+            "e",
+            1.5,
+            7.0
+          ],
+          [
+            "s",
+            7.5,
+            8.5
+          ]
+        ]
+      },
+      "id": "dbe78024",
+      "total_harvests": 2,
+      "total_money": 61500.0,
+      "total_seconds": 3725.5,
+      "history": [
+        [
+          1789996000.25,
+          0,
+          {
+            "Uncommon": 6,
+            "Epic": 12
+          },
+          30000.0
+        ],
+        [
+          1789999900.25,
+          0,
+          {
+            "Uncommon": 7,
+            "Epic": 11
+          },
+          31500
+        ]
+      ],
+      "sessions": [
+        {
+          "start": 1789996000.25,
+          "end": 1789999725.75,
+          "harvests": 2,
+          "money": 61500
+        }
+      ]
+    }
+  ]
+}

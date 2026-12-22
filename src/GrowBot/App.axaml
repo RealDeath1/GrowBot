@@ -1,0 +1,200 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GrowBot.App"
+             RequestedThemeVariant="Dark">
+
+  <!-- Eclipse: dark blue panels, mint for ready and go, blue for growing. -->
+  <Application.Resources>
+    <Color x:Key="SystemAccentColor">#5ee0ae</Color>
+    <Color x:Key="SystemAccentColorLight1">#7ce8bf</Color>
+    <Color x:Key="SystemAccentColorLight2">#7ce8bf</Color>
+    <Color x:Key="SystemAccentColorDark1">#5ee0ae</Color>
+    <SolidColorBrush x:Key="Nav" Color="#101721" />
+    <SolidColorBrush x:Key="Bg" Color="#0b1017" />
+    <SolidColorBrush x:Key="Card" Color="#172230" />
+    <SolidColorBrush x:Key="Surface" Color="#121b26" />
+    <SolidColorBrush x:Key="Raised" Color="#1c2a3a" />
+    <SolidColorBrush x:Key="Line" Color="#263545" />
+    <SolidColorBrush x:Key="Text" Color="#f4f7fb" />
+    <SolidColorBrush x:Key="Muted" Color="#97a6b8" />
+    <SolidColorBrush x:Key="Faint" Color="#65768a" />
+    <SolidColorBrush x:Key="Grow" Color="#6aa7ff" />
+    <SolidColorBrush x:Key="Leaf" Color="#5ee0ae" />
+    <SolidColorBrush x:Key="LeafHover" Color="#7ce8bf" />
+    <SolidColorBrush x:Key="LeafDark" Color="#153d32" />
+    <SolidColorBrush x:Key="Amber" Color="#f2bc62" />
+    <SolidColorBrush x:Key="Stop" Color="#f58b91" />
+    <SolidColorBrush x:Key="StopHover" Color="#f7a3a8" />
+
+    <SolidColorBrush x:Key="TextControlBackground" Color="#1c2a3a" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#22344a" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1c2a3a" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#1c2a3a" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#263545" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#65768a" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#65768a" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#65768a" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#1c2a3a" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#22344a" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#1c2a3a" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#1c2a3a" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#263545" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#263545" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#2f4256" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#263545" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#2f4256" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#f4f7fb" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#f4f7fb" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#ffffff" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0b1017" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0b1017" />
+    <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource Bg}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="FontFamily" Value="fonts:Inter#Inter" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- Buttons: one flat template, coloured by class. -->
+    <Style Selector="Button.gb">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions><BrushTransition Property="Background" Duration="0:0:0.1" /></Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                              Padding="{TemplateBinding Padding}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.gb:pointerover"><Setter Property="Background" Value="{DynamicResource Line}" /></Style>
+    <Style Selector="Button.gb:pressed"><Setter Property="Opacity" Value="0.85" /></Style>
+    <Style Selector="Button.gb:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+    <Style Selector="Button.gb:focus-visible"><Setter Property="BorderBrush" Value="{DynamicResource Grow}" /></Style>
+
+    <Style Selector="Button.go">
+      <Setter Property="Background" Value="{DynamicResource Leaf}" />
+      <Setter Property="Foreground" Value="{DynamicResource Bg}" />
+    </Style>
+    <Style Selector="Button.go:pointerover"><Setter Property="Background" Value="{DynamicResource LeafHover}" /></Style>
+    <Style Selector="Button.halt">
+      <Setter Property="Background" Value="{DynamicResource Stop}" />
+      <Setter Property="Foreground" Value="{DynamicResource Bg}" />
+    </Style>
+    <Style Selector="Button.halt:pointerover"><Setter Property="Background" Value="{DynamicResource StopHover}" /></Style>
+    <Style Selector="Button.resume">
+      <Setter Property="Background" Value="{DynamicResource Amber}" />
+      <Setter Property="Foreground" Value="{DynamicResource Bg}" />
+    </Style>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="Button.quiet:pointerover"><Setter Property="Background" Value="{DynamicResource Raised}" /></Style>
+    <Style Selector="Button.outline">
+      <Setter Property="Background" Value="{DynamicResource LeafDark}" />
+      <Setter Property="Foreground" Value="{DynamicResource Leaf}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Leaf}" />
+    </Style>
+    <Style Selector="Button.outline:pointerover"><Setter Property="Background" Value="{DynamicResource Raised}" /></Style>
+    <Style Selector="Button.chip">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="Button.chip.on">
+      <Setter Property="Background" Value="{DynamicResource Leaf}" />
+      <Setter Property="Foreground" Value="{DynamicResource Bg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Leaf}" />
+    </Style>
+    <Style Selector="Button.step">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="15" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="MinHeight" Value="42" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.nav:pointerover"><Setter Property="Background" Value="{DynamicResource Surface}" /></Style>
+    <Style Selector="Button.nav.on">
+      <Setter Property="Background" Value="{DynamicResource LeafDark}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.row">
+      <Setter Property="Background" Value="{DynamicResource Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.row:pointerover"><Setter Property="Background" Value="{DynamicResource Raised}" /></Style>
+    <Style Selector="Button.row.on">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Leaf}" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ProgressBar">
+      <Setter Property="Background" Value="{DynamicResource Line}" />
+      <Setter Property="Foreground" Value="{DynamicResource Leaf}" />
+      <Setter Property="MinHeight" Value="6" />
+      <Setter Property="Height" Value="6" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="ToggleSwitch">
+      <Setter Property="OnContent" Value="" />
+      <Setter Property="OffContent" Value="" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+  </Application.Styles>
+</Application>

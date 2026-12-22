@@ -14,20 +14,24 @@ Windows SmartScreen may warn about an unknown app the first time. Choose **More 
 
 GrowBot checks for a new version when it starts and asks before it updates. You can turn this off, or check yourself, in **Settings, Game**.
 
-## Run from source
+## Coming from GrowBot 1.0
 
-Needs Python 3.12 on Windows.
+Your profiles, stats, routes and settings carry over: 2.0 reads the same `growbot_profiles.json`. The first time, it keeps an untouched copy as `growbot_profiles.1.0-backup.json`.
 
-```
-py -m pip install -r requirements.txt
-py growbot.py
-```
+## Build it yourself
 
-`Start GrowBot.bat` does the same as administrator. `build_app.bat` builds your own `GrowBot.exe` into `dist`.
+GrowBot is written in C# with [Avalonia](https://avaloniaui.net). With the .NET 10 SDK installed, `build_app.bat` builds `GrowBot.exe` into `dist`.
+
+| Folder | What's in it |
+| --- | --- |
+| `src/GrowBot/Core` | The bot: profiles, routes, reading the screen, keys, alerts, updates |
+| `src/GrowBot/UI` | The windows and the overlay |
+| `src/GrowBot.Tests` | Tests, run with `dotnet run --project src/GrowBot.Tests` |
+| `src/smoke.ps1` | Starts the finished GrowBot.exe on Windows and clicks through it |
 
 ## Publishing a new version
 
-Publish a new release on GitHub with a tag like `v1.0.1`. GitHub builds GrowBot.exe and adds it, with `growbot.py`, to that release. Running copies pick it up on their next check.
+Publish a new release on GitHub with a tag like `v2.0.1`. GitHub builds and tests GrowBot.exe, and adds it to that release if everything works. Running copies pick it up on their next check. A release marked as a pre-release isn't offered to them.
 
 ## Keys
 
