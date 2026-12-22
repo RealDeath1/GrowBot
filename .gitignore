@@ -1,0 +1,14 @@
+# your own data stays on your PC
+growbot_profiles.json
+growbot_profiles.tmp
+growbot_notifications.json
+growbot_debug.log
+safe_*.png
+safe_check*.png
+*.new
+*.new.exe
+growbot_update.bat
+build/
+dist/
+*.spec
+__pycache__/

@@ -1,0 +1,54 @@
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Put the version from the tag into growbot.py
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          $src = Get-Content growbot.py -Raw -Encoding utf8
+          $src = $src -replace '(?m)^VERSION = "[^"]*"', "VERSION = `"$v`""
+          [System.IO.File]::WriteAllText("$PWD\growbot.py", $src, (New-Object System.Text.UTF8Encoding $false))
+          Select-String -Path growbot.py -Pattern '^VERSION = '
+
+      - name: Install
+        run: python -m pip install --upgrade pip pyinstaller -r requirements.txt
+
+      - name: Check growbot.py loads
+        run: python -c "import growbot, winocr; print('GrowBot', growbot.VERSION)"
+
+      - name: Build GrowBot.exe
+        run: python -m PyInstaller --noconfirm --onefile --windowed --uac-admin --name GrowBot --icon growbot.ico --collect-all customtkinter --collect-all winrt --hidden-import PIL._tkinter_finder --hidden-import PIL.ImageTk --hidden-import winrt.windows.media.ocr --hidden-import winrt.windows.globalization --hidden-import winrt.windows.storage.streams --hidden-import winrt.windows.graphics.imaging --hidden-import winrt.windows.foundation --hidden-import winrt.windows.foundation.collections --exclude-module cv2 --exclude-module fastapi --exclude-module uvicorn growbot.py
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/GrowBot.exe
+            growbot.py
+          generate_release_notes: true
+
+      - name: Keep the build (manual runs)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: GrowBot
+          path: dist/GrowBot.exe
